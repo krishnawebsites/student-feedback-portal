@@ -38,5 +38,31 @@ pipeline {
                     fingerprint: true
             }
         }
+
+        stage('Deploy to Tomcat') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'tomcat-deploy-credentials',
+                    usernameVariable: 'TOMCAT_USER',
+                    passwordVariable: 'TOMCAT_PASS'
+                )]) {
+                    sh '''
+                        curl --fail --silent --show-error \
+                        --user "$TOMCAT_USER:$TOMCAT_PASS" \
+                        --upload-file target/student-feedback-portal.war \
+                        "http://localhost:8081/manager/text/deploy?path=/student-feedback-portal&update=true"
+                    '''
+                }
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                sh '''
+                    sleep 5
+                    curl --fail http://localhost:8081/student-feedback-portal/health
+                '''
+            }
+        }
     }
 }
