@@ -25,9 +25,5 @@ class FeedbackValidatorTest {
         assertFalse(
             FeedbackValidator.isValid("Krishna", "")
         );
-    }
-    @Test
-    void intentionalFailureTest() {
-        assertTrue(false);
     } 
 }
